@@ -1,0 +1,94 @@
+package com.example.Back.controller;
+
+import java.util.List;
+import com.example.Back.model.Matricula;
+import com.example.Back.model.Disciplina;
+import com.example.Back.service.MatriculaService;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api")
+public class MatriculaController {
+
+    private final MatriculaService matriculaService;
+
+    public MatriculaController(MatriculaService matriculaService) {
+        this.matriculaService = matriculaService;
+    }
+
+    @GetMapping("/aluno/matriculas")
+    public List<Matricula> listarPorAluno(
+            Authentication autenticacao) {
+
+        return matriculaService.listarPorAluno(
+            autenticacao.getName()
+        );
+    }
+
+    @GetMapping("/aluno/matriculas/semestre")
+    public List<Matricula> listarPorAlunoESemestre(
+            Authentication autenticacao,
+            @RequestParam String semestre) {
+
+        return matriculaService.listarPorAlunoESemestre(
+            autenticacao.getName(),
+            semestre
+        );
+    }
+
+    @GetMapping("/aluno/disciplinas")
+    public List<Disciplina> listarDisponiveis(
+            Authentication autenticacao,
+            @RequestParam String semestre) {
+
+        return matriculaService.listarDisponiveis(
+            autenticacao.getName(),
+            semestre
+        );
+    }
+
+    @PostMapping("/aluno/matriculas")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Matricula cadastrar(
+            Authentication autenticacao,
+            @RequestBody Matricula matricula) {
+
+        return matriculaService.cadastrar(
+            autenticacao.getName(),
+            matricula
+        );
+    }
+
+    @DeleteMapping("/aluno/matriculas/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancelar(
+            Authentication autenticacao,
+            @PathVariable String id) {
+
+        matriculaService.cancelar(
+            autenticacao.getName(),
+            id
+        );
+    }
+
+    @GetMapping("/secretaria/matriculas")
+    public List<Matricula> listarTodas() {
+        return matriculaService.listar();
+    }
+
+    @GetMapping("/secretaria/matriculas/semestre")
+    public List<Matricula> listarPorSemestre(
+            @RequestParam String semestre) {
+
+        return matriculaService.listarPorSemestre(semestre);
+    }
+
+    @GetMapping("/secretaria/matriculas/aluno/{alunoId}")
+    public List<Matricula> listarPorAlunoSecretaria(
+            @PathVariable String alunoId) {
+
+        return matriculaService.listarPorAluno(alunoId);
+    }
+}
