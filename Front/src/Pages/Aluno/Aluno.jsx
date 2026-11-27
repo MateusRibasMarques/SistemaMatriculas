@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import estilos from "./Aluno.module.css";
+import styles from "./Aluno.module.css";
 
 export default function Aluno() {
   const [pagina, setPagina] = useState("inicio");
@@ -12,10 +12,10 @@ export default function Aluno() {
   }
 
   return (
-    <div className={estilos.container}>
-      <header className={estilos.cabecalho}>
-        <div className={estilos.perfil}>
-          <div className={estilos.avatar}>A</div>
+    <div className={styles.container}>
+      <header className={styles.cabecalho}>
+        <div className={styles.perfil}>
+          <div className={styles.avatar}>A</div>
 
           <div>
             <strong>Aluno</strong>
@@ -24,17 +24,17 @@ export default function Aluno() {
         </div>
       </header>
 
-      <div className={estilos.estrutura}>
-        <aside className={estilos.menu}>
-          <span className={estilos.tituloMenu}>
+      <div className={styles.estrutura}>
+        <aside className={styles.menu}>
+          <span className={styles.tituloMenu}>
             MENU PRINCIPAL
           </span>
 
           <button
             className={
               pagina === "inicio"
-                ? estilos.ativo
-                : estilos.itemMenu
+                ? styles.ativo
+                : styles.itemMenu
             }
             onClick={() => navegar("inicio")}
           >
@@ -44,8 +44,8 @@ export default function Aluno() {
           <button
             className={
               pagina === "matricula"
-                ? estilos.ativo
-                : estilos.itemMenu
+                ? styles.ativo
+                : styles.itemMenu
             }
             onClick={() => navegar("matricula")}
           >
@@ -55,8 +55,8 @@ export default function Aluno() {
           <button
             className={
               pagina === "minhas"
-                ? estilos.ativo
-                : estilos.itemMenu
+                ? styles.ativo
+                : styles.itemMenu
             }
             onClick={() => navegar("minhas")}
           >
@@ -64,44 +64,45 @@ export default function Aluno() {
           </button>
         </aside>
 
-        <main className={estilos.conteudo}>
+        <main className={styles.conteudo}>
           {pagina === "inicio" && (
             <>
               <h1>Olá, aluno!</h1>
 
-              <p className={estilos.descricao}>
+              <p className={styles.descricao}>
                 Bem-vindo ao seu portal acadêmico.
               </p>
 
-              <div className={estilos.aviso}>
+              <div className={styles.aviso}>
                 <strong>Período de matrículas</strong>
+
                 <p>
                   Consulte o período de inscrições
                   do semestre letivo.
                 </p>
               </div>
 
-              <div className={estilos.indicadores}>
-                <div className={estilos.indicador}>
+              <div className={styles.indicadores}>
+                <div className={styles.indicador}>
                   <span>Disciplinas obrigatórias</span>
                   <strong>— / 4</strong>
                   <small>Primeira opção</small>
                 </div>
 
-                <div className={estilos.indicador}>
+                <div className={styles.indicador}>
                   <span>Disciplinas optativas</span>
                   <strong>— / 2</strong>
                   <small>Opções alternativas</small>
                 </div>
 
-                <div className={estilos.indicador}>
+                <div className={styles.indicador}>
                   <span>Total de disciplinas</span>
                   <strong>—</strong>
                   <small>Disciplinas selecionadas</small>
                 </div>
               </div>
 
-              <section className={estilos.cartao}>
+              <section className={styles.cartao}>
                 <h2>Minha matrícula</h2>
 
                 <p>
@@ -111,17 +112,17 @@ export default function Aluno() {
                 </p>
 
                 <button
-                  className={estilos.botaoPrincipal}
+                  className={styles.botaoPrincipal}
                   onClick={() => navegar("matricula")}
                 >
                   Realizar matrícula
                 </button>
               </section>
 
-              <section className={estilos.cartao}>
+              <section className={styles.cartao}>
                 <h2>Situação acadêmica</h2>
 
-                <div className={estilos.informacoes}>
+                <div className={styles.informacoes}>
                   <div>
                     <span>Curso</span>
                     <strong>—</strong>
@@ -139,7 +140,7 @@ export default function Aluno() {
                 </div>
 
                 <button
-                  className={estilos.botaoSecundario}
+                  className={styles.botaoSecundario}
                   onClick={() => navegar("minhas")}
                 >
                   Ver minhas matrículas
@@ -152,12 +153,12 @@ export default function Aluno() {
             <>
               <h1>Realizar matrícula</h1>
 
-              <p className={estilos.descricao}>
+              <p className={styles.descricao}>
                 Escolha suas disciplinas para o próximo
                 semestre.
               </p>
 
-              <div className={estilos.aviso}>
+              <div className={styles.aviso}>
                 <strong>Limite de disciplinas</strong>
 
                 <p>
@@ -166,30 +167,30 @@ export default function Aluno() {
                 </p>
               </div>
 
-              <div className={estilos.indicadores}>
-                <div className={estilos.indicador}>
+              <div className={styles.indicadores}>
+                <div className={styles.indicador}>
                   <span>Obrigatórias</span>
                   <strong>— / 4</strong>
                 </div>
 
-                <div className={estilos.indicador}>
+                <div className={styles.indicador}>
                   <span>Optativas</span>
                   <strong>— / 2</strong>
                 </div>
 
-                <div className={estilos.indicador}>
+                <div className={styles.indicador}>
                   <span>Total selecionado</span>
                   <strong>— / 6</strong>
                 </div>
               </div>
 
-              <section className={estilos.cartao}>
-                <div className={estilos.topoTabela}>
+              <section className={styles.cartao}>
+                <div className={styles.topoTabela}>
                   <h2>Disciplinas disponíveis</h2>
 
                   <input
                     type="search"
-                    className={estilos.pesquisa}
+                    className={styles.pesquisa}
                     placeholder="Pesquisar disciplina..."
                     aria-label="Pesquisar disciplina"
                     value={pesquisa}
@@ -199,8 +200,8 @@ export default function Aluno() {
                   />
                 </div>
 
-                <div className={estilos.tabelaResponsiva}>
-                  <table className={estilos.tabela}>
+                <div className={styles.tabelaResponsiva}>
+                  <table className={styles.tabela}>
                     <thead>
                       <tr>
                         <th>Disciplina</th>
@@ -215,7 +216,7 @@ export default function Aluno() {
                     <tbody>
                       <tr>
                         <td colSpan={6}>
-                          <div className={estilos.vazio}>
+                          <div className={styles.vazio}>
                             <strong>
                               Nenhuma disciplina disponível
                             </strong>
@@ -231,9 +232,9 @@ export default function Aluno() {
                   </table>
                 </div>
 
-                <div className={estilos.rodapeTabela}>
+                <div className={styles.rodapeTabela}>
                   <button
-                    className={estilos.botaoPrincipal}
+                    className={styles.botaoPrincipal}
                     onClick={() => navegar("minhas")}
                   >
                     Revisar matrícula
@@ -247,33 +248,33 @@ export default function Aluno() {
             <>
               <h1>Minhas matrículas</h1>
 
-              <p className={estilos.descricao}>
+              <p className={styles.descricao}>
                 Consulte e gerencie suas matrículas
                 do semestre.
               </p>
 
-              <div className={estilos.indicadores}>
-                <div className={estilos.indicador}>
+              <div className={styles.indicadores}>
+                <div className={styles.indicador}>
                   <span>Obrigatórias</span>
                   <strong>— / 4</strong>
                 </div>
 
-                <div className={estilos.indicador}>
+                <div className={styles.indicador}>
                   <span>Optativas</span>
                   <strong>— / 2</strong>
                 </div>
 
-                <div className={estilos.indicador}>
+                <div className={styles.indicador}>
                   <span>Total de créditos</span>
                   <strong>—</strong>
                 </div>
               </div>
 
-              <section className={estilos.cartao}>
+              <section className={styles.cartao}>
                 <h2>Disciplinas matriculadas</h2>
 
-                <div className={estilos.tabelaResponsiva}>
-                  <table className={estilos.tabela}>
+                <div className={styles.tabelaResponsiva}>
+                  <table className={styles.tabela}>
                     <thead>
                       <tr>
                         <th>Disciplina</th>
@@ -287,7 +288,7 @@ export default function Aluno() {
                     <tbody>
                       <tr>
                         <td colSpan={5}>
-                          <div className={estilos.vazio}>
+                          <div className={styles.vazio}>
                             <strong>
                               Nenhuma matrícula disponível
                             </strong>
@@ -303,16 +304,16 @@ export default function Aluno() {
                   </table>
                 </div>
 
-                <div className={estilos.acoes}>
+                <div className={styles.acoes}>
                   <button
-                    className={estilos.botaoPrincipal}
+                    className={styles.botaoPrincipal}
                     disabled
                   >
                     Confirmar matrícula
                   </button>
 
                   <button
-                    className={estilos.botaoSecundario}
+                    className={styles.botaoSecundario}
                     onClick={() => navegar("matricula")}
                   >
                     Adicionar disciplinas
@@ -320,7 +321,7 @@ export default function Aluno() {
                 </div>
               </section>
 
-              <div className={estilos.aviso}>
+              <div className={styles.aviso}>
                 <strong>Informações sobre a matrícula</strong>
 
                 <p>
