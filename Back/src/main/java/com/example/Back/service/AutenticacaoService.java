@@ -47,6 +47,7 @@ public class AutenticacaoService {
             );
         }
 
+        SenhaCadastro.validarExtremidades(dados.senha());
         if (dados.senha().getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,

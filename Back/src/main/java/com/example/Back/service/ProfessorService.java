@@ -46,6 +46,7 @@ public class ProfessorService {
     public UsuarioDTO cadastrar(Professor professor) {
 
         validar(professor, null);
+        SenhaCadastro.validarExtremidades(professor.getSenha());
 
         if (professor.getSenha() == null
                 || professor.getSenha().length() < 6

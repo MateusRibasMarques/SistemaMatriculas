@@ -2,7 +2,6 @@ package com.example.Back.service;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.nio.charset.StandardCharsets;
 import com.example.Back.dto.AlunoDTO;
 import com.example.Back.model.Aluno;
@@ -40,19 +39,24 @@ public class AlunoService {
 
         return usuarioRepository.findByPerfil(Perfil.ALUNO)
             .stream()
-            .map(usuario -> new AlunoDTO((Aluno) usuario))
+            .filter(Aluno.class::isInstance)
+            .map(Aluno.class::cast)
+            .map(AlunoDTO::new)
             .toList();
     }
 
     public AlunoDTO buscarPorId(String id) {
+
         return new AlunoDTO(buscarAluno(id));
     }
 
     public AlunoDTO cadastrar(Aluno aluno) {
 
         validar(aluno, null);
+        SenhaCadastro.validarExtremidades(aluno.getSenha());
 
         if (aluno.getSenha() == null
+                || aluno.getSenha().isBlank()
                 || aluno.getSenha().length() < 6
                 || aluno.getSenha().getBytes(StandardCharsets.UTF_8).length > 72) {
 
@@ -64,9 +68,14 @@ public class AlunoService {
 
         aluno.setId(null);
         aluno.setPerfil(Perfil.ALUNO);
-        aluno.setSenha(passwordEncoder.encode(aluno.getSenha()));
 
-        return new AlunoDTO(usuarioRepository.save(aluno));
+        aluno.setSenha(
+            passwordEncoder.encode(aluno.getSenha())
+        );
+
+        Aluno salvo = usuarioRepository.save(aluno);
+
+        return new AlunoDTO(salvo);
     }
 
     public AlunoDTO atualizar(String id, Aluno dados) {
@@ -75,21 +84,14 @@ public class AlunoService {
 
         validar(dados, id);
 
-        if (!Objects.equals(aluno.getCursoId(), dados.getCursoId())
-                && matriculaRepository.existsByAlunoId(id)) {
-
-            throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
-                "Aluno possui matriculas vinculadas."
-            );
-        }
-
         aluno.setNome(dados.getNome());
         aluno.setEmail(dados.getEmail());
         aluno.setMatricula(dados.getMatricula());
         aluno.setCursoId(dados.getCursoId());
 
-        return new AlunoDTO(usuarioRepository.save(aluno));
+        Aluno salvo = usuarioRepository.save(aluno);
+
+        return new AlunoDTO(salvo);
     }
 
     public void excluir(String id) {
@@ -97,6 +99,7 @@ public class AlunoService {
         buscarAluno(id);
 
         if (matriculaRepository.existsByAlunoId(id)) {
+
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "Aluno possui matriculas vinculadas."
@@ -115,6 +118,7 @@ public class AlunoService {
             ));
 
         if (!(usuario instanceof Aluno aluno)) {
+
             throw new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
                 "Aluno nao encontrado."
@@ -126,7 +130,9 @@ public class AlunoService {
 
     private void validar(Aluno aluno, String id) {
 
-        if (aluno.getNome() == null || aluno.getNome().isBlank()) {
+        if (aluno.getNome() == null
+                || aluno.getNome().isBlank()) {
+
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
                 "Informe o nome do aluno."
@@ -134,7 +140,9 @@ public class AlunoService {
         }
 
         if (aluno.getEmail() == null
-                || !aluno.getEmail().trim().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+                || !aluno.getEmail().trim().matches(
+                    "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+                )) {
 
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
@@ -147,11 +155,12 @@ public class AlunoService {
 
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
-                "Informe a matricula."
+                "Informe a matricula do aluno."
             );
         }
 
         if (aluno.getCursoId() == null
+                || aluno.getCursoId().isBlank()
                 || !cursoRepository.existsById(aluno.getCursoId())) {
 
             throw new ResponseStatusException(
@@ -166,12 +175,15 @@ public class AlunoService {
             aluno.getEmail().trim().toLowerCase(Locale.ROOT)
         );
 
-        aluno.setMatricula(aluno.getMatricula().trim());
+        aluno.setMatricula(
+            aluno.getMatricula().trim()
+        );
 
         usuarioRepository.findByEmail(aluno.getEmail())
             .ifPresent(usuario -> {
 
                 if (!usuario.getId().equals(id)) {
+
                     throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
                         "E-mail ja cadastrado."
@@ -182,13 +194,15 @@ public class AlunoService {
         boolean matriculaDuplicada = usuarioRepository
             .findByPerfil(Perfil.ALUNO)
             .stream()
-            .anyMatch(usuario ->
-                usuario instanceof Aluno existente
-                && !existente.getId().equals(id)
-                && aluno.getMatricula().equals(existente.getMatricula())
+            .filter(Aluno.class::isInstance)
+            .map(Aluno.class::cast)
+            .anyMatch(outro ->
+                aluno.getMatricula().equals(outro.getMatricula())
+                && !outro.getId().equals(id)
             );
 
         if (matriculaDuplicada) {
+
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "Matricula ja cadastrada."

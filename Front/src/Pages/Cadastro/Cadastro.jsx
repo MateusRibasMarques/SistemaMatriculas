@@ -24,6 +24,11 @@ export default function Cadastro() {
   async function realizarCadastro(e) {
     e.preventDefault();
 
+    if (/^[ \t]|[ \t]$/.test(senha)) {
+      setErro("A senha não pode começar ou terminar com espaços ou tabulações.");
+      return;
+    }
+
     setErro("");
     setCarregando(true);
 
@@ -93,6 +98,7 @@ export default function Cadastro() {
           <input
             id="senha"
             type="password"
+            autoComplete="new-password"
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
             minLength={6}
