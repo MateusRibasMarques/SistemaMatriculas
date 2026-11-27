@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/auth";
 import styles from "./Login.module.css";
 
 const PERFIS = [
@@ -9,14 +10,37 @@ const PERFIS = [
 ];
 
 export default function Login() {
+  const navegar = useNavigate();
+  const { login } = useAuth();
+
   const [perfil, setPerfil] = useState("ALUNO");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(false);
 
-  function entrar(e) {
+  async function entrar(e) {
     e.preventDefault();
-    console.log({ perfil, email, senha });
+
+    setErro("");
+    setCarregando(true);
+
+    try {
+      const usuario = await login({ perfil, email, senha });
+
+      navegar(`/${usuario.perfil.toLowerCase()}`, {
+        replace: true,
+      });
+    } catch (erro) {
+      setErro(
+        erro.status === 401
+          ? "E-mail, senha ou perfil inválido."
+          : "Não foi possível entrar no sistema."
+      );
+    } finally {
+      setCarregando(false);
+    }
   }
 
   return (
@@ -24,6 +48,7 @@ export default function Login() {
       <main className={styles.pagina}>
         <form className={styles.formulario} onSubmit={entrar}>
           <h1>Entrar no sistema</h1>
+
           <p className={styles.subtitulo}>
             Escolha seu perfil e use as credenciais da universidade.
           </p>
@@ -42,22 +67,27 @@ export default function Login() {
           </div>
 
           <label htmlFor="email">E-mail</label>
+
           <input
             id="email"
             type="email"
             placeholder="nome@universidade.edu.br"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            required
           />
 
           <label htmlFor="senha">Senha</label>
+
           <div className={styles.campoSenha}>
             <input
               id="senha"
               type={mostrarSenha ? "text" : "password"}
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
+              required
             />
+
             <button
               type="button"
               className={styles.mostrar}
@@ -67,7 +97,15 @@ export default function Login() {
             </button>
           </div>
 
-          <button type="submit" className={styles.botao}>Entrar</button>
+          {erro && <p role="alert">{erro}</p>}
+
+          <button
+            type="submit"
+            className={styles.botao}
+            disabled={carregando}
+          >
+            {carregando ? "Entrando..." : "Entrar"}
+          </button>
 
           <p className={styles.rodape}>
             Ainda não tem conta? <Link to="/cadastro">Criar cadastro</Link>
