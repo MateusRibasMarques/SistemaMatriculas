@@ -1,5 +1,7 @@
 package com.example.Back.model;
+
 import com.example.Back.model.enums.Perfil;
+
 public class Aluno extends Usuario {
 
     private String matricula;

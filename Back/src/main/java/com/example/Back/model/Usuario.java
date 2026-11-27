@@ -1,8 +1,10 @@
 package com.example.Back.model;
 
-import com.example.Back.model.enums.Perfil;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+
+import com.example.Back.model.enums.Perfil;
+
 import org.springframework.data.mongodb.core.index.Indexed;
 
 @Document(collection = "usuarios")
