@@ -66,12 +66,14 @@ export default function Aluno() {
     0
   );
 
-  const disciplinasFiltradas = disciplinas.filter(
-    (item) =>
-      `${item.nome} ${item.codigo} ${item.professorNome}`
-        .toLowerCase()
-        .includes(pesquisa.toLowerCase())
-  );
+  const disciplinasFiltradas = periodoAberto
+    ? disciplinas.filter(
+        (item) =>
+          `${item.nome} ${item.codigo} ${item.professorNome}`
+            .toLowerCase()
+            .includes(pesquisa.toLowerCase())
+      )
+    : [];
 
   const situacaoAcademica = matriculasAtivas.some(
     (item) => item.situacao === "PENDENTE"
@@ -118,44 +120,9 @@ export default function Aluno() {
     setErro("");
   }
 
-  async function carregarDados() {
-    setCarregando(true);
-    setErro("");
-
-    try {
-      const [dadosPerfil, dadosPeriodos, dadosMatriculas] =
-        await Promise.all([
-          api("/aluno/perfil"),
-          api("/aluno/periodos"),
-          api("/aluno/matriculas")
-        ]);
-
-      setPerfil(dadosPerfil);
-      setPeriodos(dadosPeriodos);
-      setMatriculas(dadosMatriculas);
-
-      const semestreInicial =
-        dadosPeriodos.find(
-          (item) => item.situacao === "ABERTO"
-        )?.semestre ||
-        dadosMatriculas
-          .map((item) => item.semestre)
-          .sort()
-          .reverse()[0] ||
-        "";
-
-      setSemestre(semestreInicial);
-    } catch (error) {
-      setErro(
-        error.message || "Não foi possível carregar os dados."
-      );
-    } finally {
-      setCarregando(false);
-    }
-  }
-
   async function atualizarDados() {
     const dadosMatriculas = await api("/aluno/matriculas");
+
     setMatriculas(dadosMatriculas);
 
     if (semestre && periodoAberto && perfil?.cursoId) {
@@ -168,13 +135,53 @@ export default function Aluno() {
   }
 
   useEffect(() => {
-    carregarDados();
+    let ativo = true;
+
+    Promise.all([
+      api("/aluno/perfil"),
+      api("/aluno/periodos"),
+      api("/aluno/matriculas")
+    ])
+      .then(([dadosPerfil, dadosPeriodos, dadosMatriculas]) => {
+        if (!ativo) return;
+
+        setPerfil(dadosPerfil);
+        setPeriodos(dadosPeriodos);
+        setMatriculas(dadosMatriculas);
+
+        const semestreInicial =
+          dadosPeriodos.find(
+            (item) => item.situacao === "ABERTO"
+          )?.semestre ||
+          dadosMatriculas
+            .map((item) => item.semestre)
+            .sort()
+            .reverse()[0] ||
+          "";
+
+        setSemestre(semestreInicial);
+      })
+      .catch((error) => {
+        if (ativo) {
+          setErro(
+            error.message ||
+              "Não foi possível carregar os dados."
+          );
+        }
+      })
+      .finally(() => {
+        if (ativo) {
+          setCarregando(false);
+        }
+      });
+
+    return () => {
+      ativo = false;
+    };
   }, []);
 
   useEffect(() => {
     let ativo = true;
-
-    setDisciplinas([]);
 
     if (!semestre || !perfil?.cursoId || !periodoAberto) {
       return;
@@ -184,7 +191,9 @@ export default function Aluno() {
       `/aluno/disciplinas?semestre=${encodeURIComponent(semestre)}`
     )
       .then((dados) => {
-        if (ativo) setDisciplinas(dados);
+        if (ativo) {
+          setDisciplinas(dados);
+        }
       })
       .catch((error) => {
         if (ativo) {
@@ -222,7 +231,8 @@ export default function Aluno() {
       setMensagem("Disciplina selecionada com sucesso.");
     } catch (error) {
       setErro(
-        error.message || "Não foi possível realizar a matrícula."
+        error.message ||
+          "Não foi possível realizar a matrícula."
       );
     } finally {
       setProcessando(false);
@@ -250,7 +260,8 @@ export default function Aluno() {
       setMensagem("Matrícula cancelada com sucesso.");
     } catch (error) {
       setErro(
-        error.message || "Não foi possível cancelar a matrícula."
+        error.message ||
+          "Não foi possível cancelar a matrícula."
       );
     } finally {
       setProcessando(false);
@@ -360,6 +371,7 @@ export default function Aluno() {
                 className={styles.pesquisa}
                 value={semestre}
                 onChange={(evento) => {
+                  setDisciplinas([]);
                   setSemestre(evento.target.value);
                   setErro("");
                   setMensagem("");
@@ -486,7 +498,9 @@ export default function Aluno() {
                 </p>
 
                 {!periodoAberto && (
-                  <p>O período de matrículas não está aberto.</p>
+                  <p>
+                    O período de matrículas não está aberto.
+                  </p>
                 )}
 
                 {perfil && !perfil.cursoId && (
@@ -574,6 +588,7 @@ export default function Aluno() {
                                 <td>{disciplina.professorNome}</td>
                                 <td>{disciplina.creditos}</td>
                                 <td>{disciplina.vagasDisponiveis}</td>
+
                                 <td>
                                   {selecionada
                                     ? "Selecionada"
@@ -710,6 +725,7 @@ export default function Aluno() {
                             <td>{matricula.disciplinaNome}</td>
                             <td>{formatarTipo(matricula.tipo)}</td>
                             <td>{matricula.creditos}</td>
+
                             <td>
                               {formatarSituacao(matricula.situacao)}
                             </td>
