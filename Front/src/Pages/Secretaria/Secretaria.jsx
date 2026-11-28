@@ -297,8 +297,13 @@ export default function Secretaria() {
       new FormData(evento.currentTarget)
     );
 
-    if ("senha" in campos && /^[ \t]|[ \t]$/.test(campos.senha)) {
-      setErro("A senha não pode começar ou terminar com espaços ou tabulações.");
+    if (
+      "senha" in campos &&
+      /^[ \t]|[ \t]$/.test(campos.senha)
+    ) {
+      setErro(
+        "A senha não pode começar ou terminar com espaços ou tabulações."
+      );
       return;
     }
 
@@ -512,7 +517,9 @@ export default function Secretaria() {
         <input
           type={tipo}
           name={chave}
-          autoComplete={tipo === "password" ? "new-password" : undefined}
+          autoComplete={
+            tipo === "password" ? "new-password" : undefined
+          }
           defaultValue={edicao?.[chave] ?? ""}
           min={tipo === "number" ? 1 : undefined}
           minLength={tipo === "password" ? 6 : undefined}
@@ -1025,9 +1032,9 @@ export default function Secretaria() {
                         onChange={e =>
                           setSemestreCurriculo(e.target.value)
                         }
-placeholder="AAAA/S"
-pattern={String.raw`[0-9]{4}\/[12]`}
-required
+                        placeholder="AAAA/S"
+                        pattern={String.raw`[0-9]{4}\/[12]`}
+                        required
                       />
                     </label>
 
@@ -1210,7 +1217,7 @@ required
                         selecionarPeriodo(e.target.value)
                       }
                       placeholder="AAAA/S"
-                      pattern="[0-9]{4}/[12]"
+                      pattern={String.raw`[0-9]{4}\/[12]`}
                       required
                     />
 
@@ -1391,6 +1398,64 @@ required
                   o sistema de cobranças deverá ser notificado.
                 </p>
               </div>
+
+              <section className={styles.cartao}>
+                <h2>Envio de notificações</h2>
+
+                <p className={styles.descricao}>
+                  Reenvie as notificações pendentes ou que
+                  apresentaram falha na comunicação com o
+                  sistema de cobranças.
+                </p>
+
+                <div className={styles.indicadores}>
+                  {renderizarIndicador(
+                    "Falhas de envio",
+                    "Notificações com erro",
+                    dados.cobrancas.filter(
+                      c => c.situacao === "FALHA"
+                    ).length
+                  )}
+                </div>
+
+                <div className={styles.acoes}>
+                  <button
+                    className={styles.botaoPrincipal}
+                    disabled={
+                      ocupado ||
+                      !dados.cobrancas.some(
+                        c =>
+                          c.situacao === "PENDENTE" ||
+                          c.situacao === "FALHA"
+                      )
+                    }
+                    onClick={() =>
+                      executar(() =>
+                        api(
+                          "/secretaria/cobrancas/enviar-pendentes",
+                          {
+                            method: "POST"
+                          }
+                        )
+                      )
+                    }
+                  >
+                    {ocupado
+                      ? "Enviando..."
+                      : "Enviar notificações pendentes"}
+                  </button>
+
+                  <button
+                    className={styles.botaoSecundario}
+                    disabled={ocupado}
+                    onClick={() =>
+                      executar(() => Promise.resolve())
+                    }
+                  >
+                    Atualizar
+                  </button>
+                </div>
+              </section>
 
               <section className={styles.cartao}>
                 <div className={styles.topoTabela}>

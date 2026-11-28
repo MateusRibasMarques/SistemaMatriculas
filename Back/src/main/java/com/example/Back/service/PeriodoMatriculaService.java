@@ -1,4 +1,3 @@
-
 package com.example.Back.service;
 
 import java.time.LocalDate;
@@ -155,49 +154,52 @@ public class PeriodoMatriculaService {
 
     public synchronized PeriodoMatricula encerrar(String id) {
 
+        PeriodoMatricula encerrado;
+
         synchronized (matriculaService) {
 
             PeriodoMatricula periodo = buscarPorId(id);
 
             if (periodo.getSituacao() == SituacaoPeriodo.ENCERRADO) {
 
-                notificacaoService.gerarNotificacoes(
-                    periodo.getSemestre()
-                );
+                encerrado = periodo;
 
-                return periodo;
+            } else {
+
+                if (periodo.getSituacao() != SituacaoPeriodo.ABERTO) {
+                    throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Periodo nao esta aberto."
+                    );
+                }
+
+                LocalDate hoje =
+                    LocalDate.now(ZoneId.of("America/Sao_Paulo"));
+
+                if (!hoje.isAfter(periodo.getDataFim())) {
+                    throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "O prazo de matriculas ainda nao terminou."
+                    );
+                }
+
+                matriculaService.finalizar(periodo.getSemestre());
+
+                periodo.setSituacao(SituacaoPeriodo.ENCERRADO);
+
+                encerrado = periodoRepository.save(periodo);
             }
-
-            if (periodo.getSituacao() != SituacaoPeriodo.ABERTO) {
-                throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Periodo nao esta aberto."
-                );
-            }
-
-            LocalDate hoje =
-                LocalDate.now(ZoneId.of("America/Sao_Paulo"));
-
-            if (!hoje.isAfter(periodo.getDataFim())) {
-                throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "O prazo de matriculas ainda nao terminou."
-                );
-            }
-
-            matriculaService.finalizar(periodo.getSemestre());
-
-            periodo.setSituacao(SituacaoPeriodo.ENCERRADO);
-
-            PeriodoMatricula encerrado =
-                periodoRepository.save(periodo);
-
-            notificacaoService.gerarNotificacoes(
-                periodo.getSemestre()
-            );
-
-            return encerrado;
         }
+
+        notificacaoService.gerarNotificacoes(
+            encerrado.getSemestre()
+        );
+
+        notificacaoService.enviarPorSemestre(
+            encerrado.getSemestre()
+        );
+
+        return encerrado;
     }
 
     public synchronized void excluir(String id) {

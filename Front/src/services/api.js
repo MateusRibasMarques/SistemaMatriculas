@@ -1,6 +1,9 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
+const API_URL =
+    import.meta.env.VITE_API_URL ||
+    "http://localhost:8080/api";
 
 export async function api(endpoint, opcoes = {}) {
+
     const metodo = (opcoes.method || "GET").toUpperCase();
 
     const headers = new Headers(opcoes.headers);
@@ -10,8 +13,10 @@ export async function api(endpoint, opcoes = {}) {
     }
 
     if (!["GET", "HEAD", "OPTIONS"].includes(metodo)) {
+
         const respostaCsrf = await fetch(`${API_URL}/auth/csrf`, {
-            credentials: "include"
+            credentials: "include",
+            cache: "no-store"
         });
 
         if (!respostaCsrf.ok) {
@@ -31,6 +36,7 @@ export async function api(endpoint, opcoes = {}) {
     });
 
     if (!resposta.ok) {
+
         const dados = await resposta.json().catch(() => ({}));
 
         const erro = new Error(

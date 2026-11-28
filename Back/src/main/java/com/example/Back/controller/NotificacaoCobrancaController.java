@@ -42,6 +42,18 @@ public class NotificacaoCobrancaController {
         return notificacaoService.listarPorAluno(alunoId);
     }
 
+    @PostMapping("/secretaria/cobrancas/{id}/enviar")
+    public NotificacaoCobranca enviar(
+            @PathVariable String id) {
+
+        return notificacaoService.enviar(id);
+    }
+
+    @PostMapping("/secretaria/cobrancas/enviar-pendentes")
+    public List<NotificacaoCobranca> enviarPendentes() {
+        return notificacaoService.enviarPendentes();
+    }
+
     @GetMapping("/aluno/cobrancas")
     public List<NotificacaoCobranca> listarMinhasCobrancas(
             Authentication autenticacao) {
