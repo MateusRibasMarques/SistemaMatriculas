@@ -68,5 +68,6 @@ O sistema foi desenvolvido para facilitar a organização das matrículas de uma
 
 
 ### Diagrama de arquitetura
-<img width="955" height="876" alt="image" src="https://github.com/user-attachments/assets/72bd0c88-7e38-481d-804f-aec4a34c9352" />
+<img width="2626" height="662" alt="mermaid-diagram" src="https://github.com/user-attachments/assets/f8b82772-cbe0-4820-9b95-be73585c27d2" />
+
 
