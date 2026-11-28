@@ -14,6 +14,8 @@ import java.util.Set;
 
 import com.example.Back.dto.AlunoDTO;
 import com.example.Back.dto.AlunoPerfilDTO;
+import com.example.Back.dto.AlunoProfessorDTO;
+import com.example.Back.dto.DisciplinaProfessorDTO;
 import com.example.Back.dto.DisciplinaAlunoDTO;
 import com.example.Back.dto.MatriculaAlunoDTO;
 import com.example.Back.model.Aluno;
@@ -393,6 +395,79 @@ public class MatriculaService {
                 new AlunoDTO(buscarAluno(matricula.getAlunoId()))
             )
             .toList();
+    }
+
+    public List<DisciplinaProfessorDTO> listarDisciplinasPainelProfessor(
+            String professorId,
+            String semestre) {
+
+        PeriodoMatricula periodo = periodoRepository
+            .findBySemestre(semestre)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Periodo nao encontrado."
+            ));
+
+        return listarDisciplinasProfessor(professorId, semestre)
+            .stream()
+            .map(disciplina -> {
+
+                long matriculados = matriculaRepository
+                    .findByDisciplinaIdAndSemestreAndSituacao(
+                        disciplina.getId(),
+                        semestre,
+                        SituacaoMatricula.CONFIRMADA
+                    )
+                    .size();
+
+                SituacaoDisciplina situacao =
+                    periodo.getSituacao() == SituacaoPeriodo.ENCERRADO
+                        ? (matriculados >= 3
+                            ? SituacaoDisciplina.ATIVA
+                            : SituacaoDisciplina.CANCELADA)
+                        : SituacaoDisciplina.EM_OFERTA;
+
+                return new DisciplinaProfessorDTO(
+                    disciplina.getId(),
+                    disciplina.getNome(),
+                    disciplina.getCodigo(),
+                    buscarNomeCurso(disciplina.getCursoId()),
+                    disciplina.getCreditos(),
+                    matriculados,
+                    situacao
+                );
+            })
+            .toList();
+    }
+
+    public List<AlunoProfessorDTO> listarAlunosPainelProfessor(
+            String professorId,
+            String disciplinaId,
+            String semestre) {
+
+        return listarAlunosProfessor(
+                professorId,
+                disciplinaId,
+                semestre
+            )
+            .stream()
+            .map(aluno -> new AlunoProfessorDTO(
+                aluno.id(),
+                aluno.nome(),
+                aluno.matricula(),
+                aluno.email(),
+                buscarNomeCurso(aluno.cursoId())
+            ))
+            .toList();
+    }
+
+    private String buscarNomeCurso(String cursoId) {
+
+        return cursoId == null
+            ? "Curso nao vinculado"
+            : cursoRepository.findById(cursoId)
+                .map(curso -> curso.getNome())
+                .orElse("Curso nao encontrado");
     }
 
     public synchronized void finalizar(String semestre) {

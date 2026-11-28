@@ -2,9 +2,9 @@ package com.example.Back.controller;
 
 import java.util.List;
 import com.example.Back.dto.UsuarioDTO;
-import com.example.Back.dto.AlunoDTO;
+import com.example.Back.dto.AlunoProfessorDTO;
+import com.example.Back.dto.DisciplinaProfessorDTO;
 import com.example.Back.model.Professor;
-import com.example.Back.model.Disciplina;
 import com.example.Back.service.ProfessorService;
 import com.example.Back.service.MatriculaService;
 import org.springframework.http.HttpStatus;
@@ -57,23 +57,23 @@ public class ProfessorController {
     }
 
     @GetMapping("/professor/disciplinas")
-    public List<Disciplina> listarDisciplinas(
+    public List<DisciplinaProfessorDTO> listarDisciplinas(
             Authentication autenticacao,
             @RequestParam String semestre) {
 
-        return matriculaService.listarDisciplinasProfessor(
+        return matriculaService.listarDisciplinasPainelProfessor(
             autenticacao.getName(),
             semestre
         );
     }
 
     @GetMapping("/professor/disciplinas/{disciplinaId}/alunos")
-    public List<AlunoDTO> listarAlunos(
+    public List<AlunoProfessorDTO> listarAlunos(
             Authentication autenticacao,
             @PathVariable String disciplinaId,
             @RequestParam String semestre) {
 
-        return matriculaService.listarAlunosProfessor(
+        return matriculaService.listarAlunosPainelProfessor(
             autenticacao.getName(),
             disciplinaId,
             semestre
