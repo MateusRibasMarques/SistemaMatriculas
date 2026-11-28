@@ -61,8 +61,11 @@ O sistema foi desenvolvido para facilitar a organização das matrículas de uma
 ## Modelagem UML
 
 ### Diagrama de casos de uso
+<img width="988" height="1364" alt="USO" src="https://github.com/user-attachments/assets/43bbc0bf-c7ae-4fa5-ad49-04d87a71e1af" />
 
 ### Diagrama de classes
+<img width="955" height="876" alt="CLASSE" src="https://github.com/user-attachments/assets/334c996b-57a1-40da-bf0b-b6dfb2de52fe" />
+
 
 ### Diagrama de arquitetura
 
