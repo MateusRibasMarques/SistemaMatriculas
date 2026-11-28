@@ -1,4 +1,3 @@
-
 package com.example.Back.config;
 
 import java.util.List;
@@ -17,7 +16,17 @@ public class CorsConfig {
         CorsConfiguration configuracao = new CorsConfiguration();
 
         configuracao.setAllowedOrigins(
-            List.of("http://localhost:5173")
+            List.of(
+                "http://localhost:5173",
+                "https://sistema-matriculas-three.vercel.app",
+                "https://sistema-matriculas-r69bffljh-mateusribasmarques-projects.vercel.app"
+            )
+        );
+
+        configuracao.setAllowedOriginPatterns(
+            List.of(
+                "https://sistema-matriculas-*-mateusribasmarques-projects.vercel.app"
+            )
         );
 
         configuracao.setAllowedMethods(
