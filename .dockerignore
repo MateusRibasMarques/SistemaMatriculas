@@ -1,0 +1,9 @@
+.git
+.vscode
+Front
+Back/target
+Cobrancas/notificacoes-recebidas
+**/node_modules
+**/.env
+**/.env.*
+**/*.class
