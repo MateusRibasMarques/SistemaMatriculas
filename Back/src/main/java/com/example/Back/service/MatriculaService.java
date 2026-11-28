@@ -1,4 +1,3 @@
-
 package com.example.Back.service;
 
 import java.time.LocalDate;
@@ -12,7 +11,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+
 import com.example.Back.dto.AlunoDTO;
+import com.example.Back.dto.AlunoPerfilDTO;
+import com.example.Back.dto.DisciplinaAlunoDTO;
+import com.example.Back.dto.MatriculaAlunoDTO;
 import com.example.Back.model.Aluno;
 import com.example.Back.model.Curriculo;
 import com.example.Back.model.Disciplina;
@@ -24,11 +27,13 @@ import com.example.Back.model.enums.SituacaoDisciplina;
 import com.example.Back.model.enums.SituacaoMatricula;
 import com.example.Back.model.enums.SituacaoPeriodo;
 import com.example.Back.model.enums.TipoMatricula;
+import com.example.Back.repository.CursoRepository;
 import com.example.Back.repository.CurriculoRepository;
 import com.example.Back.repository.DisciplinaRepository;
 import com.example.Back.repository.MatriculaRepository;
 import com.example.Back.repository.PeriodoMatriculaRepository;
 import com.example.Back.repository.UsuarioRepository;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -41,19 +46,137 @@ public class MatriculaService {
     private final DisciplinaRepository disciplinaRepository;
     private final CurriculoRepository curriculoRepository;
     private final PeriodoMatriculaRepository periodoRepository;
+    private final CursoRepository cursoRepository;
 
     public MatriculaService(
             MatriculaRepository matriculaRepository,
             UsuarioRepository usuarioRepository,
             DisciplinaRepository disciplinaRepository,
             CurriculoRepository curriculoRepository,
-            PeriodoMatriculaRepository periodoRepository) {
+            PeriodoMatriculaRepository periodoRepository,
+            CursoRepository cursoRepository) {
 
         this.matriculaRepository = matriculaRepository;
         this.usuarioRepository = usuarioRepository;
         this.disciplinaRepository = disciplinaRepository;
         this.curriculoRepository = curriculoRepository;
         this.periodoRepository = periodoRepository;
+        this.cursoRepository = cursoRepository;
+    }
+
+    public AlunoPerfilDTO buscarPerfilAluno(String alunoId) {
+
+        Aluno aluno = buscarAluno(alunoId);
+
+        String cursoNome = aluno.getCursoId() == null
+            ? "Curso nao vinculado"
+            : cursoRepository.findById(aluno.getCursoId())
+                .map(curso -> curso.getNome())
+                .orElse("Curso nao encontrado");
+
+        return new AlunoPerfilDTO(
+            aluno.getId(),
+            aluno.getNome(),
+            aluno.getEmail(),
+            aluno.getMatricula(),
+            aluno.getCursoId(),
+            cursoNome
+        );
+    }
+
+    public List<DisciplinaAlunoDTO> listarDisciplinasAluno(
+            String alunoId,
+            String semestre) {
+
+        return listarDisponiveis(alunoId, semestre)
+            .stream()
+            .map(disciplina ->
+                converterDisciplina(disciplina, semestre)
+            )
+            .toList();
+    }
+
+    private DisciplinaAlunoDTO converterDisciplina(
+            Disciplina disciplina,
+            String semestre) {
+
+        String professorNome = disciplina.getProfessorId() == null
+            ? "Nao definido"
+            : usuarioRepository
+                .findById(disciplina.getProfessorId())
+                .map(Usuario::getNome)
+                .orElse("Nao definido");
+
+        long ocupadas = matriculaRepository
+            .findByDisciplinaIdAndSemestreAndSituacao(
+                disciplina.getId(),
+                semestre,
+                SituacaoMatricula.PENDENTE
+            )
+            .stream()
+            .filter(matricula ->
+                matricula.getTipo() == TipoMatricula.OBRIGATORIA
+            )
+            .count();
+
+        ocupadas += matriculaRepository
+            .findByDisciplinaIdAndSemestreAndSituacao(
+                disciplina.getId(),
+                semestre,
+                SituacaoMatricula.CONFIRMADA
+            )
+            .size();
+
+        return new DisciplinaAlunoDTO(
+            disciplina.getId(),
+            disciplina.getNome(),
+            disciplina.getCodigo(),
+            professorNome,
+            disciplina.getCreditos(),
+            Math.max(0, 60 - ocupadas),
+            disciplina.getSituacao()
+        );
+    }
+
+    public List<MatriculaAlunoDTO> listarMatriculasAluno(
+            String alunoId) {
+
+        return listarPorAluno(alunoId)
+            .stream()
+            .map(this::converterMatricula)
+            .toList();
+    }
+
+    public List<MatriculaAlunoDTO> listarMatriculasAlunoSemestre(
+            String alunoId,
+            String semestre) {
+
+        return listarPorAlunoESemestre(alunoId, semestre)
+            .stream()
+            .map(this::converterMatricula)
+            .toList();
+    }
+
+    public MatriculaAlunoDTO converterMatricula(
+            Matricula matricula) {
+
+        Disciplina disciplina = disciplinaRepository
+            .findById(matricula.getDisciplinaId())
+            .orElse(null);
+
+        return new MatriculaAlunoDTO(
+            matricula.getId(),
+            matricula.getDisciplinaId(),
+            disciplina == null
+                ? "Disciplina nao encontrada"
+                : disciplina.getNome(),
+            matricula.getSemestre(),
+            disciplina == null
+                ? 0
+                : disciplina.getCreditos(),
+            matricula.getTipo(),
+            matricula.getSituacao()
+        );
     }
 
     public List<Matricula> listar() {
@@ -220,8 +343,7 @@ public class MatriculaService {
             String professorId,
             String semestre) {
 
-        Set<String> disciplinasOfertadas =
-            new HashSet<>();
+        Set<String> disciplinasOfertadas = new HashSet<>();
 
         curriculoRepository.findBySemestre(semestre)
             .forEach(curriculo ->

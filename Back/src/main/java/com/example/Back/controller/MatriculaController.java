@@ -1,9 +1,13 @@
 package com.example.Back.controller;
 
 import java.util.List;
+
+import com.example.Back.dto.AlunoPerfilDTO;
+import com.example.Back.dto.DisciplinaAlunoDTO;
+import com.example.Back.dto.MatriculaAlunoDTO;
 import com.example.Back.model.Matricula;
-import com.example.Back.model.Disciplina;
 import com.example.Back.service.MatriculaService;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -18,32 +22,41 @@ public class MatriculaController {
         this.matriculaService = matriculaService;
     }
 
-    @GetMapping("/aluno/matriculas")
-    public List<Matricula> listarPorAluno(
+    @GetMapping("/aluno/perfil")
+    public AlunoPerfilDTO buscarPerfil(
             Authentication autenticacao) {
 
-        return matriculaService.listarPorAluno(
+        return matriculaService.buscarPerfilAluno(
+            autenticacao.getName()
+        );
+    }
+
+    @GetMapping("/aluno/matriculas")
+    public List<MatriculaAlunoDTO> listarPorAluno(
+            Authentication autenticacao) {
+
+        return matriculaService.listarMatriculasAluno(
             autenticacao.getName()
         );
     }
 
     @GetMapping("/aluno/matriculas/semestre")
-    public List<Matricula> listarPorAlunoESemestre(
+    public List<MatriculaAlunoDTO> listarPorAlunoESemestre(
             Authentication autenticacao,
             @RequestParam String semestre) {
 
-        return matriculaService.listarPorAlunoESemestre(
+        return matriculaService.listarMatriculasAlunoSemestre(
             autenticacao.getName(),
             semestre
         );
     }
 
     @GetMapping("/aluno/disciplinas")
-    public List<Disciplina> listarDisponiveis(
+    public List<DisciplinaAlunoDTO> listarDisponiveis(
             Authentication autenticacao,
             @RequestParam String semestre) {
 
-        return matriculaService.listarDisponiveis(
+        return matriculaService.listarDisciplinasAluno(
             autenticacao.getName(),
             semestre
         );
@@ -51,14 +64,16 @@ public class MatriculaController {
 
     @PostMapping("/aluno/matriculas")
     @ResponseStatus(HttpStatus.CREATED)
-    public Matricula cadastrar(
+    public MatriculaAlunoDTO cadastrar(
             Authentication autenticacao,
             @RequestBody Matricula matricula) {
 
-        return matriculaService.cadastrar(
+        Matricula cadastrada = matriculaService.cadastrar(
             autenticacao.getName(),
             matricula
         );
+
+        return matriculaService.converterMatricula(cadastrada);
     }
 
     @DeleteMapping("/aluno/matriculas/{id}")
