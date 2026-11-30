@@ -39,6 +39,12 @@ O sistema foi desenvolvido para facilitar a organização das matrículas de uma
 - Configurar, abrir e encerrar o período de matrículas.
 - Acompanhar as inscrições e notificações de cobrança.
 
+  E-mail: secretaria@sistema.com
+  Senha: K8!mR4#vT9@pL2xQ
+
+A Secretaria é responsável pelo gerenciamento de alunos, professores,
+cursos, disciplinas, currículos e períodos de matrícula.
+
 ### Aluno
 
 - Consultar as disciplinas ofertadas.
